@@ -1,0 +1,160 @@
+
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_LIVROS 100
+
+typedef struct {
+    int id;
+    char titulo[100];
+    char autor[100];
+    int disponivel;
+} Livro;
+
+Livro biblioteca[MAX_LIVROS];
+int quantidadeLivros = 0;
+
+int adicionarLivro() {
+    if (quantidadeLivros >= MAX_LIVROS) {
+        printf("\nA biblioteca esta cheia!\n");
+        return 0;
+    }
+
+    Livro novoLivro;
+    novoLivro.id = quantidadeLivros + 1;
+
+    getchar();
+
+    printf("\nIntroduza o titulo do livro: ");
+    fgets(novoLivro.titulo, sizeof(novoLivro.titulo), stdin);
+    novoLivro.titulo[strcspn(novoLivro.titulo, "\n")] = '\0';
+
+    printf("Introduza o nome do autor: ");
+    fgets(novoLivro.autor, sizeof(novoLivro.autor), stdin);
+    novoLivro.autor[strcspn(novoLivro.autor, "\n")] = '\0';
+
+    novoLivro.disponivel = 1;
+
+    biblioteca[quantidadeLivros] = novoLivro;
+    quantidadeLivros++;
+
+    printf("\nLivro adicionado com sucesso!\n");
+
+    return 1;
+}
+
+int listarLivros() {
+    if (quantidadeLivros == 0) {
+        printf("\nNao existem livros registados.\n");
+        return 0;
+    }
+
+    printf("\n===== LIVROS DA BIBLIOTECA =====\n");
+
+    for (int i = 0; i < quantidadeLivros; i++) {
+        printf("\nID: %d\n", biblioteca[i].id);
+        printf("Titulo: %s\n", biblioteca[i].titulo);
+        printf("Autor: %s\n", biblioteca[i].autor);
+
+        printf("Estado: %s\n",
+            biblioteca[i].disponivel ? "Disponivel" : "Emprestado");
+    }
+
+    return 1;
+}
+
+int emprestarLivro() {
+    int id;
+
+    printf("\nIntroduza o ID do livro: ");
+    scanf("%d", &id);
+
+    for (int i = 0; i < quantidadeLivros; i++) {
+        if (biblioteca[i].id == id) {
+            if (biblioteca[i].disponivel) {
+                biblioteca[i].disponivel = 0;
+                printf("\nLivro emprestado com sucesso!\n");
+                return 1;
+            }
+
+            printf("\nO livro ja se encontra emprestado.\n");
+            return 0;
+        }
+    }
+
+    printf("\nLivro nao encontrado.\n");
+    return 0;
+}
+
+int devolverLivro() {
+    int id;
+
+    printf("\nIntroduza o ID do livro: ");
+    scanf("%d", &id);
+
+    for (int i = 0; i < quantidadeLivros; i++) {
+        if (biblioteca[i].id == id) {
+            if (!biblioteca[i].disponivel) {
+                biblioteca[i].disponivel = 1;
+                printf("\nLivro devolvido com sucesso!\n");
+                return 1;
+            }
+
+            printf("\nO livro ja se encontra disponivel.\n");
+            return 0;
+        }
+    }
+
+    printf("\nLivro nao encontrado.\n");
+    return 0;
+}
+
+int main() {
+    int opcao;
+
+    do {
+        printf("\n============================\n");
+        printf("   GESTAO DE BIBLIOTECA\n");
+        printf("============================\n");
+        printf("1. Adicionar livro\n");
+        printf("2. Listar livros\n");
+        printf("3. Emprestar livro\n");
+        printf("4. Devolver livro\n");
+        printf("0. Sair\n");
+        printf("============================\n");
+        printf("Escolha uma opcao: ");
+
+        if (scanf("%d", &opcao) != 1) {
+            printf("\nOpcao invalida!\n");
+            return 1;
+        }
+
+        switch (opcao) {
+            case 1:
+                adicionarLivro();
+                break;
+
+            case 2:
+                listarLivros();
+                break;
+
+            case 3:
+                emprestarLivro();
+                break;
+
+            case 4:
+                devolverLivro();
+                break;
+
+            case 0:
+                printf("\nA encerrar o programa...\n");
+                break;
+
+            default:
+                printf("\nOpcao invalida. Tente novamente.\n");
+        }
+
+    } while (opcao != 0);
+
+    return 0;
+}
